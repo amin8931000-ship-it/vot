@@ -1,0 +1,411 @@
+﻿<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> AL_AMIN 01965035977 </title>
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:url('background.jpg') no-repeat center center fixed;
+    background-size:cover;
+    color:white;
+}
+#top-logo{
+    position:fixed;
+    top:15px;
+    right:15px;
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    border:2px solid white;
+    cursor:pointer;
+    z-index:100;
+}
+#top-title{
+    margin-top:90px;
+    text-align:center;
+    font-size:30px;
+    font-weight:bold;
+    background:rgba(0,0,0,0.45);
+    display:inline-block;
+    padding:12px 25px;
+    border-radius:15px;
+    text-shadow:2px 2px 6px black;
+}
+.vote-section{
+    margin-top:30px;
+    text-align:center;
+}
+.vote-box{
+    width:77%;
+    margin:20px auto;
+    background:rgba(0,0,0,0.5);
+    padding:15px;
+    border-radius:15px;
+    backdrop-filter:blur(8px);
+}
+.vote-box img{
+    width:77%;
+    height:188px;
+    object-fit:cover;
+    border-radius:10px;
+    margin-top:10px;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:6px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+button:hover{background:#45a049;}
+.score-panel{
+    width:95%;
+    margin:40px auto;
+    background:rgba(0,0,0,0.6);
+    padding:20px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+}
+.owner{
+    display:flex;
+    align-items:center;
+    margin-bottom:10px;
+}
+.owner img{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    border:2px solid white;
+}
+.owner span{
+    margin-left:10px;
+    font-weight:bold;
+    color:#ffd700;
+}
+.badge{
+    margin-left:auto;
+    background:#2196F3;
+    padding:5px 12px;
+    border-radius:12px;
+}
+.progress-container{
+    width:100%;
+    height:22px;
+    background:#333;
+    border-radius:20px;
+    overflow:hidden;
+    margin:10px 0;
+}
+.progress{
+    height:100%;
+    width:0%;
+    text-align:center;
+    line-height:22px;
+    font-size:13px;
+    border-radius:20px;
+}
+#padmaBar{background:#2196F3;}
+#faisaBar{background:#FF5722;}
+#result{
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+    margin-top:15px;
+    color:#00ff00;
+}
+#adminPanel{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(0,0,0,0.85);
+    padding:20px;
+    border-radius:15px;
+    width:90%;
+    max-width:600px;
+    color:white;
+    z-index:999;
+}
+#adminPanel input{
+    width:80%;
+    padding:10px;
+    margin-bottom:10px;
+}
+#voteList{
+    max-height:300px;
+    overflow-y:auto;
+    margin-bottom:10px;
+}
+#adminPanel button{
+    margin-top:5px;
+}
+@media (orientation:landscape){
+    #top-title{font-size:40px;}
+    .vote-box{width:45%; display:inline-block; vertical-align:top;}
+}
+</style>
+</head>
+<body>
+
+<img id="top-logo" src="logo.png">
+<center>
+<h1 id="top-title">পদ্মা সেতু বনাম ফাইসা তলা</h1>
+</center>
+
+<div class="vote-section">
+    <div class="vote-box">
+        <button onclick="vote('padma')">পদ্মা সেতু</button>
+        <img src="padma.jpg">
+    </div>
+    <div class="vote-box">
+        <button onclick="vote('faisa')">ফাইসা তলা</button>
+        <img src="faisa.jpg">
+    </div>
+</div>
+
+<div class="score-panel">
+    <div class="owner">
+        <img src="mainul.jpg">
+        <span>মালিক: মাইনুল</span>
+        <div id="padmaBadge" class="badge">0</div>
+    </div>
+    <div class="progress-container">
+        <div id="padmaBar" class="progress">0%</div>
+    </div>
+
+    <div class="owner">
+        <img src="sojol.jpg">
+        <span>মালিক: সজল</span>
+        <div id="faisaBadge" class="badge">0</div>
+    </div>
+    <div class="progress-container">
+        <div id="faisaBar" class="progress">0%</div>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<audio id="bgSong" autoplay loop muted>
+   <source src="background.mp3" type="audio/mpeg">
+</audio>
+<audio id="voteSound">
+   <source src="vote.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+  <div id="adminLoginSection">
+    <input type="password" id="adminPass" placeholder="Admin Password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button onclick="checkAdminPass()">Login</button>
+    <button onclick="closeAdminPanel()">Back</button> <!-- নতুন back button -->
+</div>
+    <div id="adminContent" style="display:none; margin-top:15px;">
+        <h3>All Votes</h3>
+        <div id="voteList"></div>
+        
+        <!-- Home + Reset All Votes -->
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <button onclick="closeAdminPanel()">Home</button>
+            <button onclick="fullReset()">Reset All Votes</button>
+        </div>
+
+        <hr style="margin:15px 0; border:1px solid #555;">
+
+        <h3>Unlimited Votes Mode</h3>
+        <label style="cursor:pointer;">
+            <input type="checkbox" id="unlimitedVotesCheckbox"> ON
+        </label>
+
+        <hr style="margin:15px 0; border:1px solid #555;">
+        <h3>Change Admin Password</h3>
+        <input type="password" id="oldPass" placeholder="Old Password"><br><br>
+        <input type="password" id="newPass" placeholder="New Password"><br><br>
+        <input type="password" id="confirmPass" placeholder="Confirm Password"><br><br>
+        <button onclick="changeAdminPass()">Continue</button>
+    </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyD31P0EM7WNM0u4piMsNPYfof-HLarj3Xo",
+  authDomain: "myvot-d407d.firebaseapp.com",
+  projectId: "myvot-d407d",
+  storageBucket: "myvot-d407d.appspot.com",
+  messagingSenderId: "940276578779",
+  appId: "1:940276578779:web:58db88a99cf2859cd28ffe",
+  databaseURL: "https://myvot-d407d-default-rtdb.firebaseio.com"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Auto background song
+const bgSong = document.getElementById("bgSong");
+window.addEventListener("load", () => {
+    let playPromise = bgSong.play();
+    if(playPromise !== undefined){ playPromise.then(()=>{ bgSong.muted=false; }).catch(()=>{}); }
+});
+document.addEventListener("click", ()=>{ if(bgSong.paused){ bgSong.muted=false; bgSong.play(); } }, {once:true});
+
+// Vote lock
+let voted = localStorage.getItem("voted")==="true";
+
+// Firebase-based Unlimited Votes mode
+let unlimitedVotes = false;
+const unlimitedCheckbox = document.getElementById("unlimitedVotesCheckbox");
+db.ref("settings/unlimitedVotes").on("value", snapshot=>{
+    unlimitedVotes = snapshot.val() || false;
+    unlimitedCheckbox.checked = unlimitedVotes;
+});
+unlimitedCheckbox.addEventListener("change", e=>{
+    unlimitedVotes = e.target.checked;
+    db.ref("settings/unlimitedVotes").set(unlimitedVotes);
+    if(!unlimitedVotes && localStorage.getItem("voted")==="true"){ voted=true; }
+    alert("Unlimited Votes Mode: "+(unlimitedVotes?"ON":"OFF"));
+});
+
+// Load admin password from Firebase
+let adminPassword = "alamin1";
+db.ref("settings/adminPass").once("value").then(snapshot=>{
+    const pass = snapshot.val();
+    if(pass) adminPassword = pass;
+});
+
+// Vote function
+function vote(choice){
+    if(!unlimitedVotes && voted){
+        alert("দোস্ত, তুই আগেই ভোট দিছস 😎");
+        return;
+    }
+    const uid = Date.now();
+    const device = navigator.userAgent;
+    const ip = "LocalIP";
+
+    db.ref("votes/"+choice).transaction(c=> (c||0)+1);
+    db.ref("users/"+uid).set({vote:choice, device, ip});
+
+    if(!unlimitedVotes){
+        voted = true;
+        localStorage.setItem("voted","true");
+    }
+
+    document.getElementById("voteSound").play().catch(()=>{});
+}
+
+// Update votes
+function updateVoteCounts(){
+    db.ref("votes").once("value").then(snapshot=>{
+        const votes = snapshot.val() || {padma:0,faisa:0};
+        const total = votes.padma + votes.faisa;
+        const padmaPercent = total ? Math.round((votes.padma/total)*100) : 0;
+        const faisaPercent = total ? Math.round((votes.faisa/total)*100) : 0;
+        document.getElementById("padmaBadge").innerText = votes.padma;
+        document.getElementById("faisaBadge").innerText = votes.faisa;
+        document.getElementById("padmaBar").style.width = padmaPercent+"%";
+        document.getElementById("padmaBar").innerText = padmaPercent+"%";
+        document.getElementById("faisaBar").style.width = faisaPercent+"%";
+        document.getElementById("faisaBar").innerText = faisaPercent+"%";
+        let winner = votes.padma>votes.faisa ? "পদ্মা সেতু এগিয়ে!" : (votes.faisa>votes.padma ? "ফাইসা তলা এগিয়ে!" : "এখন পর্যন্ত সমান!");
+        document.getElementById("result").innerText = winner;
+    });
+}
+db.ref("votes").on("value", updateVoteCounts);
+
+// Admin panel trigger
+let holdTimer;
+const logo = document.getElementById("top-logo");
+
+// Remove previous hold logic
+// old:
+// logo.addEventListener("mousedown", ()=> holdTimer=setTimeout(()=>document.getElementById("adminPanel").style.display="block",5000));
+// logo.addEventListener("mouseup", ()=> clearTimeout(holdTimer));
+
+// New: direct click opens admin panel
+logo.addEventListener("click", () => {
+    document.getElementById("adminPanel").style.display = "block";
+});
+
+// Admin password check
+function checkAdminPass(){
+    const pass = document.getElementById("adminPass").value;
+    if(pass === adminPassword){
+        document.getElementById("adminContent").style.display = "block";
+        document.getElementById("adminLoginSection").style.display = "none";
+        loadVotesForAdmin();
+    } else { alert("Incorrect Password!"); }
+}
+
+// Admin Home button
+function closeAdminPanel(){
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("adminContent").style.display = "none";
+    document.getElementById("adminLoginSection").style.display = "block";
+}
+
+// Load votes for admin
+function loadVotesForAdmin(){
+    const voteList = document.getElementById("voteList");
+    voteList.innerHTML="";
+    db.ref("users").once("value").then(snapshot=>{
+        const users = snapshot.val();
+        if(!users){ voteList.innerHTML="No votes yet!"; return; }
+        Object.keys(users).forEach(uid=>{
+            const u = users[uid];
+            const div = document.createElement("div");
+            div.style="border-bottom:1px solid #555; padding:5px; display:flex; justify-content:space-between; align-items:center;";
+            div.innerHTML=`<span>${u.vote} | ${u.device} | ${u.ip}</span>
+                           <button onclick="deleteVote('${uid}')">Delete</button>`;
+            voteList.appendChild(div);
+        });
+    });
+}
+
+// Delete single vote
+function deleteVote(uid){
+    if(confirm("Are you sure to delete this vote?")){
+        db.ref("users/"+uid).remove().then(()=>{
+            loadVotesForAdmin();
+            updateVoteCounts();
+            if(!unlimitedVotes){ voted=false; localStorage.removeItem("voted"); }
+        });
+    }
+}
+
+// Reset all votes
+function fullReset(){
+    if(confirm("Are you sure to reset all votes?")){
+        db.ref("votes").set({padma:0,faisa:0});
+        db.ref("users").remove();
+        loadVotesForAdmin();
+        updateVoteCounts();
+        if(!unlimitedVotes){ voted=false; localStorage.removeItem("voted"); }
+    }
+}
+
+// Change admin password (Firebase save)
+function changeAdminPass(){
+    const oldPass = document.getElementById("oldPass").value;
+    const newPass = document.getElementById("newPass").value;
+    const confirmPass = document.getElementById("confirmPass").value;
+    if(oldPass !== adminPassword){ alert("Old Password is incorrect!"); return; }
+    if(newPass.length < 4){ alert("New Password too short!"); return; }
+    if(newPass !== confirmPass){ alert("New Password and Confirm Password do not match!"); return; }
+    adminPassword = newPass;
+    db.ref("settings/adminPass").set(newPass).then(()=>{ alert("Admin password saved! ✅"); });
+    document.getElementById("oldPass").value="";
+    document.getElementById("newPass").value="";
+    document.getElementById("confirmPass").value="";
+}
+</script>
+</body>
+</html>
